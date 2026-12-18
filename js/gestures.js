@@ -11,6 +11,11 @@ import { particleSystem } from './particle.js?v=6';
 import { setStatus, setDebug } from './ui.js?v=6';
 
 const WASM_PATH = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/wasm';
+// 国内 jsdelivr 时不时抽风，给一份 npmmirror 镜像兜底：哪个先通用哪个
+const WASM_MIRRORS = [
+    WASM_PATH,
+    'https://registry.npmmirror.com/@mediapipe/tasks-vision/0.10.3/files/wasm',
+];
 // 模型放在本站：原来吃 storage.googleapis.com，国内网络经常连不上，
 // 表现就是「手势一直不出现」。现在跟页面同一个域名，走 GitHub Pages。
 const MODEL_PATH = './models/hand_landmarker.task';
@@ -208,7 +213,16 @@ async function loadModel() {
 
     try {
         setStatus('摄像头已开 · 正在加载手势模型…');
-        const vision = await withTimeout(FilesetResolver.forVisionTasks(WASM_PATH), 40000);
+        let vision = null;
+        for (const base of WASM_MIRRORS) {
+            try {
+                vision = await withTimeout(FilesetResolver.forVisionTasks(base), 15000);
+                break;
+            } catch (e) {
+                console.warn('[tree] wasm 源不可用，换下一个', base, e);
+            }
+        }
+        if (!vision) throw new Error('wasm load failed');
 
         // GPU delegate 在部分安卓 / 老 iPad 上会直接创建失败（没有 WebGL2 或
         // 显存不足），这时退回 CPU 只是慢一点，但手势还能用 —— 不能就这么放弃。
