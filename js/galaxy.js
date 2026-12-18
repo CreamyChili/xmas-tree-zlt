@@ -5,9 +5,9 @@
  * 整个星盘只有 2 个 draw call，不跟树抢 GPU。
  */
 import * as THREE from 'three';
-import { CONFIG } from './config.js?v=6';
-import { scene, clock } from './scene.js?v=6';
-import { createGlowTexture } from './utils.js?v=6';
+import { CONFIG } from './config.js?v=14';
+import { scene, clock } from './scene.js?v=14';
+import { createGlowTexture } from './utils.js?v=14';
 
 let points = null;
 let disc = null;
@@ -83,7 +83,7 @@ export function createGalaxy() {
         new THREE.CircleGeometry(radius * 1.15, 64),
         new THREE.MeshBasicMaterial({
             map: createGlowTexture(),
-            color: 0xffb45c,
+            color: 0xff9ed2,
             transparent: true,
             opacity: 0,
             blending: THREE.AdditiveBlending,
